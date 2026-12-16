@@ -1,5 +1,6 @@
 package com.example.spesafacile
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,6 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.spesafacile.data.AppPreferences
@@ -18,6 +21,12 @@ import com.example.spesafacile.theme.SpesaFacileTheme
 import com.example.spesafacile.ui.navigation.SpesaFacileNavGraph
 
 class MainActivity : ComponentActivity() {
+    private var incomingIntent by mutableStateOf<Intent?>(null)
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        incomingIntent = intent
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -35,7 +44,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    SpesaFacileNavGraph()
+                    SpesaFacileNavGraph(incomingIntent ?: intent)
                     UpdatePrompt()
                 }
             }

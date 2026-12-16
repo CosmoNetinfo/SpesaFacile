@@ -30,8 +30,8 @@ class NotebookScreensTest {
             compose.waitUntil(10000) { compose.onAllNodes(hasText("Budget:", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             saveNotebookPreview(compose, "notebook-shopping")
             compose.onNodeWithContentDescription("Condividi lista").performClick()
-            compose.onNodeWithText("Invia link all’app").assertExists()
-            compose.onNodeWithText("Invia come testo").assertExists()
+            compose.onNodeWithText("Invia su WhatsApp").assertExists()
+            compose.onNodeWithText("Invia solo testo su WhatsApp").assertExists()
         } finally { repo.deleteList(ShoppingList(id = id, name = "Spesa della settimana")) }
     }
 

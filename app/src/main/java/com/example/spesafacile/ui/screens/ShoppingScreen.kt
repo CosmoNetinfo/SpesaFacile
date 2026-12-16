@@ -55,13 +55,19 @@ fun ShoppingScreen(listId: Int, onBack: () -> Unit, focusAdd: Boolean = false) {
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var shareMenu by remember { mutableStateOf(false) }
+    var shareDialog by remember { mutableStateOf(false) }
     var optionsMenu by remember { mutableStateOf(false) }
     var budgetDialog by remember { mutableStateOf(false) }
-    fun shareText(text: String) {
-        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+    fun shareText(text: String, whatsapp: Boolean = false) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text)
-        }, "Condividi lista"))
+            if (whatsapp) setPackage("com.whatsapp")
+        }
+        try { context.startActivity(if (whatsapp) intent else Intent.createChooser(intent, "Condividi lista")) }
+        catch (_: Exception) {
+            if (whatsapp) shareText(text, false)
+            else scope.launch { snackbar.showSnackbar("Nessuna app per condividere") }
+        }
     }
     val unchecked = items.filter { !it.isChecked }
     val checked = items.filter { it.isChecked }
@@ -89,23 +95,7 @@ fun ShoppingScreen(listId: Int, onBack: () -> Unit, focusAdd: Boolean = false) {
         TopAppBar(title = { Text(list?.name ?: "Lista", maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium) },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Indietro") } },
             actions = {
-                Box {
-                    IconButton(onClick = { shareMenu = true }, enabled = list != null) { Icon(Icons.Default.Share, "Condividi lista") }
-                    DropdownMenu(shareMenu, onDismissRequest = { shareMenu = false }) {
-                        DropdownMenuItem(text = { Text("Invia link all’app") }, onClick = {
-                            shareMenu = false
-                            scope.launch {
-                                try {
-                                    val link = TransferCodec.share(TransferList(list?.name ?: "Spesa", list?.budgetCents, items))
-                                    shareText("Apri la lista della spesa in SpesaFacile:\n$link")
-                                } catch (_: IllegalArgumentException) { snackbar.showSnackbar("Lista troppo lunga per un link. Usa la condivisione come testo.") }
-                            }
-                        })
-                        DropdownMenuItem(text = { Text("Invia come testo") }, onClick = {
-                            shareMenu = false; shareText(ShoppingValues.shareText(list?.name ?: "Spesa", items))
-                        })
-                    }
-                }
+                IconButton(onClick = { shareDialog = true }, enabled = list != null) { Icon(Icons.Default.Share, "Condividi lista") }
                 Box {
                     IconButton(onClick = { optionsMenu = true }) { Icon(Icons.Default.MoreVert, "Opzioni della lista") }
                     DropdownMenu(optionsMenu, onDismissRequest = { optionsMenu = false }) {
@@ -122,6 +112,8 @@ fun ShoppingScreen(listId: Int, onBack: () -> Unit, focusAdd: Boolean = false) {
                     saving = true; model.saveItem(it)
                 }
             }
+            if (!list?.store.isNullOrBlank()) Text("🛒 Supermercato: ${list?.store}",
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.titleSmall)
             if (items.any { it.priceCents != null }) {
                 Text("Totale stimato: ${ShoppingValues.money(ShoppingValues.totalCents(items))}" +
                     if (items.any { it.priceCents == null }) " · alcuni prezzi mancanti" else "",
@@ -173,6 +165,41 @@ fun ShoppingScreen(listId: Int, onBack: () -> Unit, focusAdd: Boolean = false) {
     }
     items.firstOrNull { it.id == editId }?.let { item ->
         ProductEditor(item, saving, { editId = null }) { saving = true; model.saveItem(it) }
+    }
+    if (shareDialog) {
+        var store by remember(list?.id, list?.store) { mutableStateOf(list?.store.orEmpty()) }
+        var includeChecked by rememberSaveable { mutableStateOf(false) }
+        val shareItems = if (includeChecked) items else unchecked
+        fun sendLink(whatsapp: Boolean) {
+            scope.launch {
+                try {
+                    val prepared = model.prepareShare(store.trim().takeIf { it.isNotBlank() })
+                    val link = TransferCodec.share(TransferList(prepared.name, prepared.budgetCents, shareItems, prepared.store, prepared.shareKey))
+                    shareDialog = false
+                    shareText("Apri la lista della spesa in SpesaFacile" + (prepared.store?.let { " · Supermercato: $it" } ?: "") + ":\n$link", whatsapp)
+                } catch (_: IllegalArgumentException) { snackbar.showSnackbar("Lista troppo lunga per un link. Usa la condivisione come testo.") }
+                catch (_: Exception) { snackbar.showSnackbar("Condivisione non riuscita. Riprova.") }
+            }
+        }
+        AlertDialog(onDismissRequest = { shareDialog = false }, title = { Text("Invia la lista") },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(store, { store = it.take(120) }, label = { Text("Supermercato dove comprarla") }, singleLine = true)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(includeChecked, { includeChecked = it })
+                    Text("Includi anche gli acquistati (${checked.size})")
+                }
+                Text("Chi riceve può spuntarla nel browser, anche su iPhone, o salvarla in SpesaFacile. Chi ha il link può leggere la lista.")
+                Button(onClick = { sendLink(true) }, Modifier.fillMaxWidth()) { Text("Invia su WhatsApp") }
+                OutlinedButton(onClick = { sendLink(false) }, Modifier.fillMaxWidth()) { Text("Invia link con altra app") }
+                TextButton(onClick = {
+                    scope.launch {
+                        val prepared = model.prepareShare(store.trim().takeIf { it.isNotBlank() })
+                        shareDialog = false
+                        shareText(ShoppingValues.shareText(prepared.name, shareItems, prepared.store), true)
+                    }
+                }, Modifier.fillMaxWidth()) { Text("Invia solo testo su WhatsApp") }
+            } },
+            confirmButton = {}, dismissButton = { TextButton(onClick = { shareDialog = false }) { Text("Annulla") } })
     }
     if (budgetDialog) {
         var amount by remember(list?.budgetCents) { mutableStateOf(list?.budgetCents?.let { BigDecimal.valueOf(it, 2).toPlainString().replace('.', ',') } ?: "") }

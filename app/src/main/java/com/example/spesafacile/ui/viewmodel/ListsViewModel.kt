@@ -25,8 +25,12 @@ class ListsViewModel(application: Application) : AndroidViewModel(application) {
             catch (_: Exception) { _errors.send("Operazione non riuscita. Riprova.") }
         }
     }
-    fun addList(name: String) = change { repository.insertList(ShoppingList(name = name)) }
+    fun addList(name: String, store: String? = null) = change { repository.insertList(ShoppingList(name = name, store = store)) }
     fun deleteList(list: ShoppingList) = change { repository.deleteList(list) }
-    fun renameList(list: ShoppingList, name: String) = change { repository.updateList(list.copy(name = name)) }
+    fun renameList(list: ShoppingList, name: String, store: String? = list.store) = change { repository.updateList(list.copy(name = name, store = store)) }
+    fun importText(name: String, store: String?, items: List<com.example.spesafacile.data.model.ShoppingItem>) = change {
+        val id = repository.insertList(ShoppingList(name = name, store = store)).toInt()
+        items.forEach { repository.saveItem(it.copy(listId = id)) }
+    }
     fun duplicateList(list: ShoppingList) = change { repository.duplicateList(list) }
 }
