@@ -6,7 +6,12 @@ Il progetto funziona con un database locale: per creare e consultare le liste no
 
 [Scarica l’ultima release](https://github.com/CosmoNetinfo/SpesaFacile/releases/latest) · [Landing page](https://cosmonetinfo.github.io/SpesaFacile-landing-page/) · [Segnala un problema](https://github.com/CosmoNetinfo/SpesaFacile/issues)
 
-> **Stato della versione:** **1.4.0** (`versionCode = 8`). Non è sul Play Store; gratuita con licenza proprietaria, non open source. Scarica l’APK dall’ultima release e installalo sopra l’app esistente per conservare le liste; prima fai un backup.
+> **Stato della versione:** **1.4.1** (`versionCode = 9`). Non è sul Play Store; gratuita con licenza proprietaria, non open source. Scarica l’APK dall’ultima release e installalo sopra l’app esistente per conservare le liste; prima fai un backup.
+
+## Novità della versione 1.4.1
+
+- Corretta la verifica dell’aggiornamento scaricato sui telefoni che non restituiscono la firma nel formato recente.
+- Il messaggio di errore generico ora indica il tipo di problema.
 
 ## Novità della versione 1.4.0
 

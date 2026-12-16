@@ -3,6 +3,7 @@ package com.example.spesafacile.util
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -172,7 +173,7 @@ class AppUpdateManager private constructor(private val context: Context) {
                 downloads.remove(id)
                 preferences.edit().remove("download_id").apply()
                 _state.value = UpdateState(release = release, message = e.message
-                    ?: "Download o verifica non riusciti. Riprova oppure scarica dal browser.")
+                    ?: "Download o verifica non riusciti (${e.javaClass.simpleName}). Riprova oppure scarica dal browser.")
             }
         }
     }
@@ -183,16 +184,24 @@ class AppUpdateManager private constructor(private val context: Context) {
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().use { input -> val buffer = ByteArray(8192); while (true) { val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) } }
         require(digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) } == release.sha256) { "Il file scaricato non corrisponde all’originale. Riprova il download." }
-        val flag = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        // Some devices leave signingInfo null for APK files, so the legacy signatures are requested too.
+        val flag = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES else PackageManager.GET_SIGNATURES
         val installed = context.packageManager.getPackageInfo(context.packageName, flag)
         val archive = checkNotNull(context.packageManager.getPackageArchiveInfo(file.absolutePath, flag)) { "Android non riesce a leggere l’APK. Riprova o scaricalo dal browser." }
         require(archive.packageName == context.packageName) { "Questo APK non appartiene a SpesaFacile." }
         val oldCode = if (Build.VERSION.SDK_INT >= 28) installed.longVersionCode else installed.versionCode.toLong()
         val newCode = if (Build.VERSION.SDK_INT >= 28) archive.longVersionCode else archive.versionCode.toLong()
         require(newCode > oldCode) { "Questa versione è già installata o è precedente a quella presente." }
-        val current = if (Build.VERSION.SDK_INT >= 28) installed.signingInfo!!.apkContentsSigners else installed.signatures!!
-        val incoming = if (Build.VERSION.SDK_INT >= 28) archive.signingInfo!!.apkContentsSigners else archive.signatures!!
-        require(current.map { it.toCharsString() }.toSet() == incoming.map { it.toCharsString() }.toSet()) { "La firma è diversa da quella dell’app installata. Prima di cambiare installazione, esporta un backup delle liste." }
+        val current = signers(installed)
+        val incoming = signers(archive)
+        require(current.isNotEmpty() && incoming.isNotEmpty()) { "Android non riesce a leggere la firma dell’APK. Scaricalo dal browser." }
+        require(current == incoming) { "La firma è diversa da quella dell’app installata. Prima di cambiare installazione, esporta un backup delle liste." }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun signers(info: PackageInfo): Set<String> {
+        val modern = if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else null
+        return (modern?.takeIf { it.isNotEmpty() } ?: info.signatures).orEmpty().map { it.toCharsString() }.toSet()
     }
 
     fun install() {
