@@ -115,6 +115,6 @@ gradle.buildFinished {
         val details = generateSequence(failure as Throwable?) { it.cause }
             .joinToString(" | ") { it.message ?: it.javaClass.name }
             .replace("\n", "%0A").take(6000)
-        println("::error title=CI diag::$details")
+        println("::error title=CI diag::$details"); val report = layout.buildDirectory.file("reports/ci-diag.txt").get().asFile; report.parentFile.mkdirs(); report.writeText(details)
     }
 }
