@@ -109,12 +109,3 @@ dependencies {
   androidTestImplementation(libs.kotlinx.coroutines.test)
 }
 
-println("::add-matcher::.github/kotlin-matcher.json")
-gradle.buildFinished {
-    failure?.let { failure ->
-        val details = generateSequence(failure as Throwable?) { it.cause }
-            .joinToString(" | ") { it.message ?: it.javaClass.name }
-            .replace("\n", "%0A").take(6000)
-        println("::error title=CI diag::$details")
-    }
-}
