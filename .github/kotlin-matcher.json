@@ -1,1 +1,0 @@
-{"problemMatcher":[{"owner":"ci-diag","pattern":[{"regexp":"^(.*(?:FAILED|AssertionError|expected:|but was:|IllegalStateException|Migration didn't properly handle|Room cannot verify).*)$","message":1}]}]}
