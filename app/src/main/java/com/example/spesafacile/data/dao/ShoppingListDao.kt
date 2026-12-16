@@ -22,8 +22,17 @@ interface ShoppingListDao {
     @Query("SELECT listId FROM shared_imports WHERE digest = :digest")
     suspend fun findSharedImport(digest: String): Int?
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveSharedImport(import: SharedImport)
+
+    @Query("SELECT * FROM shared_imports WHERE digest = :digest")
+    suspend fun sharedImport(digest: String): SharedImport?
+
+    @Query("SELECT * FROM shopping_lists WHERE shareKey = :shareKey LIMIT 1")
+    suspend fun findByShareKey(shareKey: String): ShoppingList?
+
+    @Query("SELECT * FROM shopping_lists WHERE lower(trim(name)) = lower(trim(:name)) ORDER BY createdAt DESC LIMIT 1")
+    suspend fun findByName(name: String): ShoppingList?
     @Query("SELECT l.*, COUNT(i.id) AS totalCount, COALESCE(SUM(CASE WHEN i.isChecked = 0 THEN 1 ELSE 0 END), 0) AS uncheckedCount FROM shopping_lists l LEFT JOIN shopping_items i ON i.listId = l.id GROUP BY l.id ORDER BY l.createdAt DESC")
     fun getListSummaries(): Flow<List<ListSummary>>
     @Query("SELECT * FROM shopping_lists ORDER BY createdAt DESC")
@@ -48,7 +57,9 @@ data class ListSummary(
     val createdAt: Long,
     @ColumnInfo(name = "totalCount") val totalCount: Int,
     @ColumnInfo(name = "uncheckedCount") val uncheckedCount: Int,
-    val budgetCents: Long? = null
+    val budgetCents: Long? = null,
+    val store: String? = null,
+    val shareKey: String? = null
 ) {
-    fun asList() = ShoppingList(id, name, createdAt, budgetCents)
+    fun asList() = ShoppingList(id, name, createdAt, budgetCents, store, shareKey)
 }

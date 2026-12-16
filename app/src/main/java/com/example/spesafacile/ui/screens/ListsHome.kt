@@ -34,6 +34,7 @@ fun ListsHome(
     onRename: (Int) -> Unit,
     onDuplicate: (ListSummary) -> Unit,
     onDelete: (Int) -> Unit,
+    onImportText: () -> Unit = {},
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
     bottomBar: @Composable () -> Unit = {}
 ) {
@@ -70,6 +71,7 @@ fun ListsHome(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item(key = "welcome") { WelcomeCard(lists) }
+                item(key = "import-text") { OutlinedButton(onClick = onImportText, Modifier.fillMaxWidth()) { Text("Importa lista da testo WhatsApp") } }
                 if (lists.isEmpty()) {
                     item(key = "empty") { FirstListCard(onCreate) }
                 } else {
@@ -183,6 +185,8 @@ private fun ShoppingListCard(summary: ListSummary, onClick: () -> Unit, onRename
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(summary.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (!summary.store.isNullOrBlank()) Text("🛒 ${summary.store}", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary)
                     Text(when {
                         summary.totalCount == 0 -> "Pronta da riempire"
                         completed -> "Tutto nel carrello!"

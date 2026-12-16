@@ -8,5 +8,7 @@ data class ShoppingList(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val name: String,
     val createdAt: Long = System.currentTimeMillis(),
-    val budgetCents: Long? = null
+    val budgetCents: Long? = null,
+    val store: String? = null,
+    val shareKey: String? = null
 )

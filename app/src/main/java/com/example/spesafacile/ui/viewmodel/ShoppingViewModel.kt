@@ -51,5 +51,9 @@ class ShoppingViewModel(application: Application, private val state: SavedStateH
         repository.setBudget(listId, cents)
         _events.send(ShoppingEvent.Message("Budget aggiornato"))
     }
+    suspend fun prepareShare(store: String?): ShoppingList {
+        val current = checkNotNull(currentList.value) { "Lista non disponibile" }
+        return repository.prepareShare(current, store)
+    }
     fun toggleGrouped() { state["grouped"] = !showGrouped.value }
 }

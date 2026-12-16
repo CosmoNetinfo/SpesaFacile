@@ -6,7 +6,7 @@ Il progetto funziona con un database locale: per creare e consultare le liste no
 
 [Scarica l’ultima release](https://github.com/CosmoNetinfo/SpesaFacile/releases/latest) · [Landing page](https://cosmonetinfo.github.io/SpesaFacile-landing-page/) · [Segnala un problema](https://github.com/CosmoNetinfo/SpesaFacile/issues)
 
-> **Stato della versione:** questo codice contiene la **1.3.2** (`versionCode = 7`). L’APK presente in Releases può essere precedente: verifica il numero della release prima di aspettarti tutte le funzioni descritte qui. Una modifica al codice non pubblica automaticamente una nuova versione.
+> **Stato della versione:** branch migliorie non rilasciato, base **1.3.2** (`versionCode = 7`). Non è sul Play Store; gratuita con licenza proprietaria, non open source. L’APK presente in Releases può essere precedente: verifica il numero della release prima di aspettarti tutte le funzioni descritte qui. Una modifica al codice non pubblica automaticamente una nuova versione.
 
 ## Novità della versione 1.3.2
 
@@ -28,7 +28,8 @@ L’app ha tre sezioni sempre raggiungibili dalla barra in basso: **Liste**, **P
 - **Impostazioni:** aspetto automatico/chiaro/scuro, backup, importazione, licenza, assistenza e aggiornamenti.
 - **Budget:** ogni lista può avere un limite di spesa; il dettaglio confronta il totale stimato con il budget, segnalando l’importo rimanente o superato. I prezzi mancanti non sono inclusi nel totale.
 - **Backup JSON:** include liste, quantità, prezzi, budget, spunte e prodotti abituali con preferiti. L’importazione crea copie con nuovi ID e nomi distinti senza sovrascrivere le liste esistenti. Non include chiavi di firma o APK.
-- **Link per la famiglia:** dal dettaglio scegli Condividi → Invia link all’app. Il destinatario vede un’anteprima sulla landing e apre una copia in SpesaFacile 1.3+. Le informazioni sono contenute nel frammento del link, non salvate sul sito. Chi possiede il link può leggerle. Riaprire lo stesso link non duplica la copia; per inviare modifiche si condivide un nuovo collegamento. Non è una sincronizzazione in tempo reale.
+- **Link per la famiglia:** Condividi → indica il supermercato → Invia su WhatsApp. Chi riceve può spuntare nel browser anche su iPhone o salvare in SpesaFacile Android. Dati nel frammento del link, non salvati sul sito. Stesso link: feedback già importata. Nuovo link stessa lista: diff aggiunti/tolti/modificati e scelta Aggiorna/Nuova copia. Acquistati esclusi di default. Non è sincronizzazione in tempo reale.
+- **Importa da testo:** condividi un messaggio WhatsApp in SpesaFacile o incollalo da importazione testo; riconosce righe/virgole, quantità e riga “Supermercato: …”.
 - **Aggiornamenti dall’app:** controllo automatico all’avvio; download tramite DownloadManager, recuperabile dopo la chiusura dell’app; opzione di scaricamento automatico su Wi-Fi; verifica SHA-256, identificativo, numero di versione e certificato prima dell’installazione. Android richiede l’autorizzazione a installare da SpesaFacile e una conferma dell’installazione.
 
 Il bridge delle liste condivise è ospitato nella repository della landing, nella cartella condividi/. I link hanno una dimensione massima; per liste molto grandi usa la condivisione testuale o il backup. I file importati sono validati prima di scrivere dati e i payload compressi hanno un limite di decompressione.

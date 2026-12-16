@@ -13,7 +13,7 @@ import com.example.spesafacile.data.model.SharedImport
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [ShoppingList::class, ShoppingItem::class, ProductSuggestion::class, SharedImport::class], version = 3, exportSchema = true)
+@Database(entities = [ShoppingList::class, ShoppingItem::class, ProductSuggestion::class, SharedImport::class], version = 4, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun shoppingListDao(): ShoppingListDao
     abstract fun shoppingItemDao(): ShoppingItemDao
@@ -25,6 +25,14 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE product_suggestions ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("CREATE TABLE shared_imports (digest TEXT NOT NULL PRIMARY KEY, listId INTEGER NOT NULL, FOREIGN KEY(listId) REFERENCES shopping_lists(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
                 db.execSQL("CREATE INDEX index_shared_imports_listId ON shared_imports(listId)")
+            }
+        }
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE shopping_lists ADD COLUMN store TEXT")
+                db.execSQL("ALTER TABLE shopping_lists ADD COLUMN shareKey TEXT")
+                db.execSQL("ALTER TABLE shared_imports ADD COLUMN importedAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE shared_imports ADD COLUMN sourceKey TEXT")
             }
         }
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -47,7 +55,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "spesa_facile_database"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
                 INSTANCE = instance
                 instance
             }

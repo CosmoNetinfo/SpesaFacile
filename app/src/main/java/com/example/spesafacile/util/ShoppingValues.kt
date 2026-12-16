@@ -23,8 +23,9 @@ object ShoppingValues {
     fun totalCents(items: List<ShoppingItem>): Long = items.fold(BigDecimal.ZERO) { total, item ->
         total + BigDecimal.valueOf(item.priceCents ?: 0).multiply(BigDecimal.valueOf(item.quantity))
     }.setScale(0, RoundingMode.HALF_UP).longValueExact()
-    fun shareText(name: String, items: List<ShoppingItem>): String = buildString {
+    fun shareText(name: String, items: List<ShoppingItem>, store: String? = null): String = buildString {
         appendLine(name)
+        if (!store.isNullOrBlank()) appendLine("Supermercato: $store")
         items.forEach { item ->
             appendLine("${if (item.isChecked) "✓" else "☐"} ${item.name} — ${quantity(item.quantity)} ${item.unit}".trimEnd())
         }

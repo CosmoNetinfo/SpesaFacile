@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ShoppingItemDao {
-    @Query("SELECT * FROM shopping_items WHERE listId = :listId ORDER BY isChecked ASC, createdAt DESC")
+    @Query("SELECT * FROM shopping_items WHERE listId = :listId ORDER BY isChecked ASC, createdAt ASC, id ASC")
     fun getItemsByList(listId: Int): Flow<List<ShoppingItem>>
 
     @Query("SELECT COUNT(*) FROM shopping_items WHERE listId = :listId AND isChecked = 0")
@@ -53,6 +53,9 @@ interface ShoppingItemDao {
 
     @Delete
     suspend fun delete(item: ShoppingItem)
+
+    @Query("DELETE FROM shopping_items WHERE listId = :listId")
+    suspend fun deleteAll(listId: Int)
 
     @Query("DELETE FROM shopping_items WHERE listId = :listId AND isChecked = 1")
     suspend fun deleteCheckedItems(listId: Int)

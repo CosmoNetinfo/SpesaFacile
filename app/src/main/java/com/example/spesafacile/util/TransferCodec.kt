@@ -11,7 +11,7 @@ import java.util.Locale
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
-data class TransferList(val name: String, val budgetCents: Long?, val items: List<ShoppingItem>)
+data class TransferList(val name: String, val budgetCents: Long?, val items: List<ShoppingItem>, val store: String? = null, val shareKey: String? = null)
 data class TransferDocument(val lists: List<TransferList>, val products: List<ProductSuggestion> = emptyList())
 
 object TransferCodec {
@@ -87,6 +87,8 @@ object TransferCodec {
 
     private fun listJson(list: TransferList): JSONObject = JSONObject().put("name", list.name)
         .put("budgetCents", list.budgetCents ?: JSONObject.NULL)
+        .put("store", list.store ?: JSONObject.NULL)
+        .put("shareKey", list.shareKey ?: JSONObject.NULL)
         .put("items", JSONArray(list.items.map { item ->
             JSONObject().put("name", item.name).put("category", item.category).put("quantity", item.quantity)
                 .put("unit", item.unit).put("priceCents", item.priceCents ?: JSONObject.NULL).put("checked", item.isChecked)
@@ -102,8 +104,13 @@ object TransferCodec {
             val quantity = item.getDouble("quantity")
             require(quantity.isFinite() && quantity > 0 && quantity <= 1_000_000)
             ShoppingItem(listId = 0, name = name(item), category = category(item), quantity = quantity,
-                unit = unit(item), priceCents = cents(item, "priceCents"), isChecked = item.optBoolean("checked"))
-        })
+                unit = unit(item), priceCents = cents(item, "priceCents"), isChecked = item.optBoolean("checked"),
+                createdAt = index.toLong())
+        }, store = optionalText(json, "store", 120), shareKey = optionalText(json, "shareKey", 80))
+    }
+    private fun optionalText(json: JSONObject, key: String, max: Int): String? {
+        if (!json.has(key) || json.isNull(key)) return null
+        return json.getString(key).trim().takeIf { it.isNotEmpty() }.also { require(it == null || it.length <= max) }
     }
     private fun name(json: JSONObject): String = json.getString("name").trim().also { require(it.isNotEmpty() && it.length <= 500) }
     private fun category(json: JSONObject): String = json.optString("category", Category.ALTRO.name).also { value -> require(Category.entries.any { it.name == value }) }

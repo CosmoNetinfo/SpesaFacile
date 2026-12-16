@@ -7,7 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
-fun AppHomeShell(onListClick: (Int) -> Unit) {
+fun AppHomeShell(onListClick: (Int) -> Unit, initialImportText: String = "") {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val bottom: @Composable () -> Unit = {
         NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
@@ -17,7 +17,7 @@ fun AppHomeShell(onListClick: (Int) -> Unit) {
         }
     }
     when (tab) {
-        0 -> ListsScreen(onListClick, bottomBar = bottom)
+        0 -> ListsScreen(onListClick, bottomBar = bottom, initialImportText = initialImportText)
         1 -> ProductsScreen(bottom, onGoToLists = { tab = 0 })
         2 -> SettingsScreen(bottom)
     }

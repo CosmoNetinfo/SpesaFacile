@@ -1,6 +1,8 @@
 package com.example.spesafacile.ui.navigation
 
+import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,15 +15,25 @@ import com.example.spesafacile.ui.screens.AppHomeShell
 import com.example.spesafacile.ui.screens.SharedListScreen
 
 @Composable
-fun SpesaFacileNavGraph() {
+fun SpesaFacileNavGraph(incomingIntent: Intent? = null) {
     val navController = rememberNavController()
 
+    LaunchedEffect(incomingIntent) {
+        val data = incomingIntent?.data
+        if (data?.scheme == "spesafacile" && data.host == "import") {
+            val token = data.getQueryParameter("data").orEmpty()
+            if (token.isNotBlank()) navController.navigate("import?data=$token") { launchSingleTop = true }
+        }
+    }
+    val sharedText = if (incomingIntent?.action == Intent.ACTION_SEND)
+        incomingIntent.getStringExtra(Intent.EXTRA_TEXT).orEmpty() else ""
     NavHost(
         navController = navController,
         startDestination = "lists"
     ) {
         composable("lists") {
             AppHomeShell(
+                initialImportText = sharedText,
                 onListClick = { listId ->
                     navController.navigate("shopping/$listId")
                 }
