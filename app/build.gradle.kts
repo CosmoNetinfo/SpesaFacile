@@ -109,6 +109,7 @@ dependencies {
   androidTestImplementation(libs.kotlinx.coroutines.test)
 }
 
+println("::add-matcher::.github/kotlin-matcher.json")
 // Diagnostica CI temporanea: espone la causa del fallimento come annotazione.
 gradle.buildFinished {
     failure?.let { failure ->
