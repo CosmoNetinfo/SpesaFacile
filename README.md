@@ -6,7 +6,15 @@ Il progetto funziona con un database locale: per creare e consultare le liste no
 
 [Scarica l’ultima release](https://github.com/CosmoNetinfo/SpesaFacile/releases/latest) · [Landing page](https://cosmonetinfo.github.io/SpesaFacile-landing-page/) · [Segnala un problema](https://github.com/CosmoNetinfo/SpesaFacile/issues)
 
-> **Stato della versione:** branch migliorie non rilasciato, base **1.3.2** (`versionCode = 7`). Non è sul Play Store; gratuita con licenza proprietaria, non open source. L’APK presente in Releases può essere precedente: verifica il numero della release prima di aspettarti tutte le funzioni descritte qui. Una modifica al codice non pubblica automaticamente una nuova versione.
+> **Stato della versione:** **1.4.0** (`versionCode = 8`). Non è sul Play Store; gratuita con licenza proprietaria, non open source. Scarica l’APK dall’ultima release e installalo sopra l’app esistente per conservare le liste; prima fai un backup.
+
+## Novità della versione 1.4.0
+
+- **Supermercato per lista:** indica dove comprare, condiviso in link WhatsApp, testo e backup.
+- **WhatsApp diretto:** invia link o solo testo; prodotti già acquistati esclusi di default.
+- **Aggiornamento lista senza doppioni:** nuovo link mostra aggiunti, tolti e modificati; scegli Aggiorna o Nuova copia, spunte conservate.
+- **Importa testo WhatsApp:** incolla o condividi il messaggio in app, con quantità e supermercato riconosciuti.
+- **Anteprima browser:** chi riceve spunta la lista anche da iPhone, senza installare.
 
 ## Novità della versione 1.3.2
 
