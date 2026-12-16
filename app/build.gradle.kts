@@ -108,3 +108,15 @@ dependencies {
   androidTestImplementation(libs.androidx.test.espresso.core)
   androidTestImplementation(libs.kotlinx.coroutines.test)
 }
+
+// Diagnostica CI temporanea: espone la causa del fallimento come annotazione.
+tasks.configureEach {
+    doLast {
+        state.failure?.let { failure ->
+            val details = generateSequence(failure as Throwable?) { it.cause }
+                .joinToString(" | ") { it.message ?: it.javaClass.name }
+                .replace("\n", "%0A").take(4000)
+            println("::error title=CI diag ${name}::$details")
+        }
+    }
+}
